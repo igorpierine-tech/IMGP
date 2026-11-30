@@ -21,10 +21,12 @@ export async function POST(request: Request) {
   if (!email || !password) return fail("Informe o e-mail e a senha.");
 
   const [user] = await getDb().select().from(users).where(eq(users.email, email)).limit(1);
+  console.log("[login-debug] email:", email, "found:", !!user, "hasHash:", !!user?.passwordHash, "hasSalt:", !!user?.passwordSalt, "active:", user?.active, "iterations:", user?.passwordIterations);
   if (!user?.passwordHash || !user.passwordSalt || !user.active) return fail("E-mail ou senha inválidos.");
   if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return fail("Acesso temporariamente bloqueado. Tente novamente em alguns minutos.");
 
   const valid = await verifyPassword(password, user.passwordSalt, user.passwordHash, user.passwordIterations);
+  console.log("[login-debug] verify result:", valid);
   if (!valid) {
     const attempts = user.failedLoginAttempts + 1;
     await getDb().update(users).set({
