@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { appPath } from "@/lib/app-path";
 import {
@@ -150,9 +149,9 @@ export default function AppShell({ user, children }: { user: User; children: Rea
                 const active = isActive(item.href);
                 const Icon = item.icon;
                 return (
-                  <Link
+                  <a
                     key={item.href}
-                    href={item.href}
+                    href={appPath(item.href)}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors mb-0.5
                       ${active ? "bg-white/15 text-white font-medium shadow-sm" : "text-emerald-100/70 hover:bg-white/10 hover:text-white"}
@@ -162,7 +161,7 @@ export default function AppShell({ user, children }: { user: User; children: Rea
                   >
                     <Icon size={18} className="shrink-0" />
                     {!collapsed && <span>{item.label}</span>}
-                  </Link>
+                  </a>
                 );
               })}
             </div>

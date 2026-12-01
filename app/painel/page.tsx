@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from "react";
 import { appPath } from "@/lib/app-path";
-import Link from "next/link";
 import { FolderOpen, CheckCircle2, Clock, AlertTriangle, Plus, ArrowUpRight } from "lucide-react";
 import NovoProjetoForm from "./components/novo-projeto-form";
 import NovaDemandaForm from "./components/nova-demanda-form";
@@ -202,16 +201,16 @@ export default function DashboardPage() {
               <span className="w-1 h-5 bg-[#0c4a3e] rounded-full" />
               Projetos recentes
             </h2>
-            <Link href="/painel/kanban" className="text-xs text-[#0c4a3e] hover:underline flex items-center gap-1">
+            <a href={appPath("/painel/kanban")} className="text-xs text-[#0c4a3e] hover:underline flex items-center gap-1">
               Ver todos <ArrowUpRight size={12} />
-            </Link>
+            </a>
           </div>
           {d.recentProjects.length === 0 ? (
             <p className="text-sm text-gray-400">Nenhum projeto encontrado.</p>
           ) : (
             <div className="space-y-1">
               {d.recentProjects.map((p) => (
-                <Link key={p.id} href={`/painel/projeto?id=${p.id}`}
+                <a key={p.id} href={appPath(`/painel/projeto?id=${p.id}`)}
                   className="flex items-center gap-3 py-2.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/80 rounded-lg -mx-2 px-3 transition-all group">
                   <AvatarInitials name={p.name} />
                   <div className="flex-1 min-w-0">
@@ -224,7 +223,7 @@ export default function DashboardPage() {
                     <div className="text-xs text-right text-gray-500 mb-1 font-medium">{p.progress}%</div>
                     <GradientProgressBar value={p.progress} />
                   </div>
-                </Link>
+                </a>
               ))}
             </div>
           )}

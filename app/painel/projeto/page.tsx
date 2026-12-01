@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { appPath } from "@/lib/app-path";
 import {
   Loader2, ChevronRight, FolderOpen, CheckCircle2, Clock, AlertTriangle,
