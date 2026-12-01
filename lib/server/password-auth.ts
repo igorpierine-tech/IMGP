@@ -73,7 +73,9 @@ export async function verifyPassword(password: string, salt: string, expectedHas
     key,
     256,
   );
-  return timingSafeEqual(base64Url(new Uint8Array(bits)), expectedHash);
+  const computed = base64Url(new Uint8Array(bits));
+  console.log("[verify-debug] computed:", computed.slice(0, 8) + "...", "expected:", expectedHash.slice(0, 8) + "...", "match:", computed === expectedHash, "len:", computed.length, expectedHash.length, "iterations:", iterations, "saltLen:", salt.length);
+  return timingSafeEqual(computed, expectedHash);
 }
 
 export function validatePassword(password: string) {
