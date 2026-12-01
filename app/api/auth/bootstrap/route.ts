@@ -30,7 +30,6 @@ export async function POST(request: Request) {
   if (password !== confirmation) return fail("A confirmação da senha não confere.");
 
   const passwordData = await hashPassword(password);
-  console.log("[bootstrap-debug] hash:", passwordData.hash.slice(0, 8) + "...", "salt:", passwordData.salt.slice(0, 8) + "...", "iterations:", passwordData.iterations, "hashLen:", passwordData.hash.length, "saltLen:", passwordData.salt.length);
   const [existing] = await getDb().select().from(users).where(eq(users.email, email)).limit(1);
   const userId = existing?.id || `local:${crypto.randomUUID()}`;
   if (existing) {

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
-import { createPasswordSession, hashPassword, normalizeEmail, passwordSessionCookieName, passwordSessionCookieOptions, verifyPassword } from "@/lib/server/password-auth";
+import { createPasswordSession, normalizeEmail, passwordSessionCookieName, passwordSessionCookieOptions, verifyPassword } from "@/lib/server/password-auth";
 import { safeReturnPath } from "@/lib/server/entra-auth";
 import { appUrl } from "@/lib/app-path";
 import { extractTenantSlug, resolveTenant } from "@/lib/server/tenant-context";
@@ -21,12 +21,9 @@ export async function POST(request: Request) {
   if (!email || !password) return fail("Informe o e-mail e a senha.");
 
   const [user] = await getDb().select().from(users).where(eq(users.email, email)).limit(1);
-  console.log("[login-diag] email:", email, "found:", !!user, "pwLen:", password.length);
   if (!user?.passwordHash || !user.passwordSalt || !user.active) return fail("E-mail ou senha inválidos.");
   if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return fail("Acesso temporariamente bloqueado. Tente novamente em alguns minutos.");
 
-  const freshHash = await hashPassword(password, user.passwordSalt);
-  console.log("[login-diag] storedHash:", user.passwordHash, "freshHash:", freshHash.hash, "hashMatch:", user.passwordHash === freshHash.hash, "storedIter:", user.passwordIterations, "freshIter:", freshHash.iterations);
   const valid = await verifyPassword(password, user.passwordSalt, user.passwordHash, user.passwordIterations);
   if (!valid) {
     const attempts = user.failedLoginAttempts + 1;
