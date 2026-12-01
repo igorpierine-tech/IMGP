@@ -16,13 +16,15 @@ export async function POST(request: Request) {
   const fail = (message: string) => NextResponse.redirect(appUrl(`/login?error=${encodeURIComponent(message)}&return_to=${encodeURIComponent(returnTo)}`, request.url), 303);
 
   const csrfError = await verifyCsrfToken(request, form.get("_csrf") as string | null);
-  if (csrfError) return fail(csrfError);
+  if (csrfError) return fail(`[CSRF] ${csrfError}`);
 
-  if (!email || !password) return fail("Informe o e-mail e a senha.");
+  if (!email || !password) return fail("[EMPTY] Informe o e-mail e a senha.");
 
   const [user] = await getDb().select().from(users).where(eq(users.email, email)).limit(1);
-  if (!user?.passwordHash || !user.passwordSalt || !user.active) return fail("E-mail ou senha inválidos.");
-  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return fail("Acesso temporariamente bloqueado. Tente novamente em alguns minutos.");
+  if (!user) return fail("[NOUSER] Usuário não encontrado.");
+  if (!user.passwordHash || !user.passwordSalt) return fail("[NOHASH] Conta sem senha configurada.");
+  if (!user.active) return fail("[INACTIVE] Conta desativada.");
+  if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return fail("[LOCKED] Acesso temporariamente bloqueado.");
 
   const valid = await verifyPassword(password, user.passwordSalt, user.passwordHash, user.passwordIterations);
   if (!valid) {
@@ -31,7 +33,7 @@ export async function POST(request: Request) {
       failedLoginAttempts: attempts >= 5 ? 0 : attempts,
       lockedUntil: attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null,
     }).where(eq(users.id, user.id));
-    return fail("E-mail ou senha inválidos.");
+    return fail("[WRONGPW] Senha incorreta.");
   }
 
   let tenantId: string | undefined;
