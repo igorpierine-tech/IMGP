@@ -10,7 +10,7 @@ import {
   FileText, Activity, Star, Users, ArrowLeft, Download,
   Layers, GitBranch, Tag, FileStack, TextCursorInput,
   GitMerge, Zap, Webhook, Key, GanttChart, Route,
-  Timer, Upload,
+  Timer, Upload, LogOut,
 } from "lucide-react";
 import GlobalSearch from "./components/global-search";
 import NotificationDropdown from "./components/notification-dropdown";
@@ -185,13 +185,23 @@ export default function AppShell({ user, children }: { user: User; children: Rea
               {user.displayName.charAt(0).toUpperCase()}
             </div>
           )}
-          <a
-            href={appPath("/legacy")}
-            className={`flex items-center gap-2 mt-2 text-xs text-emerald-300/40 hover:text-emerald-200 transition-colors ${collapsed ? "justify-center" : ""}`}
-          >
-            <ArrowLeft size={12} />
-            {!collapsed && <span>Modo legado</span>}
-          </a>
+          <div className={`flex ${collapsed ? "flex-col items-center gap-1" : "items-center gap-3"} mt-2`}>
+            <a
+              href={appPath("/legacy")}
+              className={`flex items-center gap-2 text-xs text-emerald-300/40 hover:text-emerald-200 transition-colors ${collapsed ? "justify-center" : ""}`}
+            >
+              <ArrowLeft size={12} />
+              {!collapsed && <span>Modo legado</span>}
+            </a>
+            <a
+              href={appPath("/api/auth/logout")}
+              className={`flex items-center gap-2 text-xs text-emerald-300/40 hover:text-red-300 transition-colors ${collapsed ? "justify-center" : "ml-auto"}`}
+              title="Sair"
+            >
+              <LogOut size={12} />
+              {!collapsed && <span>Sair</span>}
+            </a>
+          </div>
         </div>
       </aside>
 
