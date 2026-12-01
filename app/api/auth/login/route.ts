@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) return fail("Acesso temporariamente bloqueado. Tente novamente em alguns minutos.");
 
   const valid = await verifyPassword(password, user.passwordSalt, user.passwordHash, user.passwordIterations);
+  console.log("[login-check] iter:", user.passwordIterations, "saltLen:", user.passwordSalt.length, "hashLen:", user.passwordHash.length, "valid:", valid);
   if (!valid) {
     const attempts = user.failedLoginAttempts + 1;
     await getDb().update(users).set({
