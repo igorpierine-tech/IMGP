@@ -1,41 +1,32 @@
-import { eq } from "drizzle-orm";
+import { count, eq, isNotNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
-import { hashPassword, normalizeEmail, verifyPassword } from "@/lib/server/password-auth";
+import { hashPassword, verifyPassword } from "@/lib/server/password-auth";
 
-export async function POST(request: Request) {
-  const form = await request.formData();
-  const email = normalizeEmail(form.get("email"));
-  const password = String(form.get("password") || "");
-
-  if (!email || !password) {
-    return NextResponse.json({ error: "missing fields" });
+export async function GET() {
+  const [{ total }] = await getDb().select({ total: count() }).from(users).where(isNotNull(users.passwordHash));
+  if (total === 0) {
+    return NextResponse.json({ error: "no users with passwords", total });
   }
 
-  const [user] = await getDb().select().from(users).where(eq(users.email, email)).limit(1);
-  if (!user) {
-    return NextResponse.json({ error: "user not found", email });
+  const [user] = await getDb().select().from(users).where(isNotNull(users.passwordHash)).limit(1);
+  if (!user?.passwordHash || !user.passwordSalt) {
+    return NextResponse.json({ error: "user missing hash/salt" });
   }
 
-  const hasPassword = !!user.passwordHash && !!user.passwordSalt;
-  if (!hasPassword) {
-    return NextResponse.json({ error: "no password set", email });
-  }
-
-  const reHash = await hashPassword(password, user.passwordSalt);
-  const valid = await verifyPassword(password, user.passwordSalt, user.passwordHash!, user.passwordIterations);
+  const testPw = "DiagTest_12345";
+  const selfTest = await hashPassword(testPw, user.passwordSalt);
+  const selfVerify = await verifyPassword(testPw, user.passwordSalt, selfTest.hash, selfTest.iterations);
 
   return NextResponse.json({
-    found: true,
-    active: user.active,
+    usersWithPassword: total,
     storedIterations: user.passwordIterations,
-    codeIterations: reHash.iterations,
-    iterationsMatch: user.passwordIterations === reHash.iterations,
-    saltLen: user.passwordSalt!.length,
-    storedHashLen: user.passwordHash!.length,
-    reHashLen: reHash.hash.length,
-    hashesMatch: user.passwordHash === reHash.hash,
-    verifyResult: valid,
+    codeIterations: selfTest.iterations,
+    iterationsMatch: user.passwordIterations === selfTest.iterations,
+    saltLen: user.passwordSalt.length,
+    storedHashLen: user.passwordHash.length,
+    selfTestVerify: selfVerify,
+    iterationsType: typeof user.passwordIterations,
   });
 }
