@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync, readdirSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,17 @@ const wrangler = fileURLToPath(new URL("../node_modules/wrangler/bin/wrangler.js
 const port = process.env.PORT || "3000";
 const stateDirectory = process.env.RAILWAY_VOLUME_MOUNT_PATH || "/data";
 
+if (process.env.RESET_DB === "true") {
+  console.log("[reset-db] Clearing D1 database for fresh bootstrap...");
+  try {
+    for (const entry of readdirSync(stateDirectory)) {
+      rmSync(`${stateDirectory}/${entry}`, { recursive: true, force: true });
+    }
+    console.log("[reset-db] Database cleared successfully.");
+  } catch (e) {
+    console.log("[reset-db] No existing data to clear:", e.message);
+  }
+}
 mkdirSync(stateDirectory, { recursive: true });
 process.env.SITES_RUNTIME_ROOT ||= `${stateDirectory}/runtime`;
 process.env.WRANGLER_SEND_METRICS ||= "false";
