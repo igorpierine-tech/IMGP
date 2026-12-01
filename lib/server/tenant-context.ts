@@ -32,9 +32,14 @@ export function extractTenantSlug(request: Request): string | null {
     return pathParts[baseIdx + 2];
   }
 
-  const subdomain = url.hostname.split(".")[0];
-  if (subdomain && subdomain !== "www" && subdomain !== "localhost") {
-    return subdomain;
+  const hostname = url.hostname;
+  const platformDomains = [".railway.app", ".workers.dev", ".pages.dev", ".up.railway.app"];
+  const isPlataform = platformDomains.some((d) => hostname.endsWith(d));
+  if (!isPlataform) {
+    const subdomain = hostname.split(".")[0];
+    if (subdomain && subdomain !== "www" && subdomain !== "localhost") {
+      return subdomain;
+    }
   }
 
   return null;
